@@ -41,7 +41,9 @@ canvas { display: block; width: min(100%, 18rem); height: auto; image-rendering:
 [role="status"]:empty { display: none; }
 .recipient { max-width: 34rem; margin: 0 auto; }
 .recipient .button { margin-top: 1rem; }
-#recipient-description { white-space: pre-line; }
-#recipient-description:empty, #recipient-services:empty { display: none; }
+.multiline { white-space: pre-line; }
+#recipient-services:empty { display: none; }
+#description-section, #generated-description { margin-top: 1rem; }
+#generated-description h3 { margin: 0; font-size: 1rem; }
 @media (max-width: 760px) { .workspace { grid-template-columns: 1fr; } }
 @media (max-width: 390px) { .grid { grid-template-columns: 1fr; } }

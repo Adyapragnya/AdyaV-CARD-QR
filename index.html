@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <title>AdyaVCard · Contact QR Studio</title>
   <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script defer src="qrcode.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <main>
@@ -57,9 +57,14 @@
           </label>
           <p class="muted" id="mode-help"></p>
           <div class="qr-frame"><canvas id="qr" role="img" aria-label="Contact QR code" hidden></canvas></div>
+          <section id="generated-description" hidden>
+            <h3>Description in this QR</h3>
+            <p id="generated-description-text" class="multiline"></p>
+          </section>
           <div class="actions">
             <button type="button" id="png" disabled>Download PNG</button>
             <button type="button" id="vcf" class="secondary" disabled>Download vCard</button>
+            <a id="hosted-preview" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open contact page</a>
           </div>
         </aside>
       </div>
@@ -79,7 +84,10 @@
       <h1 id="recipient-name">Contact card</h1>
       <p id="recipient-role" class="muted"></p>
       <p id="recipient-services"></p>
-      <p id="recipient-description"></p>
+      <section id="description-section" hidden>
+        <h2>Description</h2>
+        <p id="recipient-description" class="multiline"></p>
+      </section>
       <a id="recipient-save" class="button" hidden>Save contact</a>
       <p id="recipient-hint" class="muted"></p>
     </section>

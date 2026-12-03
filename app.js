@@ -96,7 +96,6 @@ function showRecipient() {
   byId('recipient-name').textContent = 'Contact card';
   byId('recipient-role').textContent = '';
   byId('recipient-services').textContent = '';
-  byId('recipient-description').textContent = '';
   const link = byId('recipient-save');
   link.hidden = true;
   link.onclick = null;
@@ -110,6 +109,7 @@ function showRecipient() {
     byId('recipient-role').textContent = [card.title, card.company].filter(Boolean).join(' · ');
     byId('recipient-services').textContent = card.services;
     byId('recipient-description').textContent = card.description;
+    byId('description-section').hidden = !card.description;
     byId('recipient-hint').textContent = 'If your phone downloads a file, open the .vcf file to import the contact.';
     link.href = '#';
     link.onclick = (event) => {
@@ -157,6 +157,7 @@ function startEditor() {
   const mode = byId('mode');
   const status = byId('status');
   const libraryStatus = byId('library-status');
+  const hostedPreview = byId('hosted-preview');
   const file = byId('file');
   let cards = [];
   let active = -1;
@@ -168,16 +169,17 @@ function startEditor() {
     ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
   function updateMode() {
-    byId('mode-help').textContent = hostedOption.disabled
-      ? 'Publish over HTTPS to generate hosted contact links. Direct QRs work from this local copy.'
-      : mode.value === 'direct'
-        ? 'Compatible scanners offer to add the contact directly.'
-        : 'The page shows the services, description, and a Save contact button. Anyone with this QR can read its details.';
+    byId('mode-help').textContent = mode.value === 'hosted'
+      ? 'The contact page displays the description and lets visitors save the contact.'
+      : 'The description goes in the contact’s Notes field. Some scanner previews leave Notes out. Open Contacts after saving to check.';
   }
 
   function resetOutput() {
     generated = null;
     canvas.hidden = true;
+    byId('generated-description').hidden = true;
+    hostedPreview.hidden = true;
+    hostedPreview.removeAttribute('href');
     byId('png').disabled = byId('vcf').disabled = true;
     status.textContent = '';
   }
@@ -238,13 +240,20 @@ function startEditor() {
     resetOutput();
     try {
       const card = currentCard();
+      const pageUrl = mode.value === 'hosted' ? hostedUrl(card) : null;
       try {
-        drawQr(canvas, mode.value === 'hosted' ? hostedUrl(card) : vCard(card, false));
+        drawQr(canvas, pageUrl ?? vCard(card, false));
       } catch {
         throw new Error('The QR could not be generated. Try shortening the contact details.');
       }
       generated = card;
       canvas.hidden = false;
+      byId('generated-description-text').textContent = card.description || 'No description entered.';
+      byId('generated-description').hidden = false;
+      if (pageUrl) {
+        hostedPreview.href = pageUrl;
+        hostedPreview.hidden = false;
+      }
       byId('png').disabled = byId('vcf').disabled = false;
       status.textContent = 'QR ready for ' + fullName(card) + '.';
     } catch (error) {
