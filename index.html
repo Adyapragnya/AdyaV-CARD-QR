@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>AdyaVCard · Contact QR Studio</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="qrcode.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <img src="logo.png" width="58" height="58" alt="Adyapragnya">
+      <div><strong>AdyaVCard</strong><span>Adyapragnya Technologies</span></div>
+    </header>
+    <noscript>Enable JavaScript to create or save a contact.</noscript>
+    <section id="editor" hidden>
+      <h1>Contact QR Studio</h1>
+      <p class="muted">Create a digital business card and download a scannable QR as a PNG.</p>
+      <div class="workspace">
+        <div class="panel">
+          <div class="toolbar">
+            <h2>Contact details</h2>
+            <button type="button" id="new-card" class="secondary">New card</button>
+          </div>
+          <form id="fields">
+            <div class="grid">
+              <label>First name <input name="first" required maxlength="60" autocomplete="off"></label>
+              <label>Last name <input name="last" maxlength="60" autocomplete="off"></label>
+              <label>Job title <input name="title" maxlength="100" autocomplete="off"></label>
+              <label>Company <input name="company" maxlength="120" autocomplete="off"></label>
+              <label>Phone <input name="phone" type="tel" maxlength="35" autocomplete="off"></label>
+              <label>Email <input name="email" type="email" maxlength="160" autocomplete="off"></label>
+              <label class="wide">Website <input name="website" type="url" maxlength="200" placeholder="https://example.com" autocomplete="off"></label>
+              <label class="wide">Work address <input name="address" maxlength="240" autocomplete="off"></label>
+              <label class="wide">Services in one line <input name="services" maxlength="200" autocomplete="off"></label>
+            </div>
+            <div class="actions">
+              <button type="submit">Generate QR</button>
+              <button type="button" id="save-card" class="secondary">Save to library</button>
+            </div>
+          </form>
+          <p role="status" id="status"></p>
+        </div>
+        <aside class="panel qr-panel">
+          <h2>Share this card</h2>
+          <label>QR type
+            <select id="mode">
+              <option value="direct">Direct contact · works offline</option>
+              <option value="hosted">Hosted page · tap to save</option>
+            </select>
+          </label>
+          <p class="muted" id="mode-help"></p>
+          <div class="qr-frame"><canvas id="qr" role="img" aria-label="Contact QR code" hidden></canvas></div>
+          <div class="actions">
+            <button type="button" id="png" disabled>Download PNG</button>
+            <button type="button" id="vcf" class="secondary" disabled>Download vCard</button>
+          </div>
+        </aside>
+      </div>
+      <section class="panel library">
+        <h2>Saved cards</h2>
+        <p class="muted">Cards are saved in this browser. Export a JSON file to back up or move your library.</p>
+        <div class="actions">
+          <label class="saved">Choose a card <select id="library"></select></label>
+          <button type="button" id="export" class="secondary">Export JSON</button>
+          <button type="button" id="import" class="secondary">Import JSON</button>
+          <input id="file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p role="status" id="library-status"></p>
+      </section>
+    </section>
+    <section id="recipient" class="panel recipient" hidden>
+      <h1 id="recipient-name">Contact card</h1>
+      <p id="recipient-role" class="muted"></p>
+      <p id="recipient-services"></p>
+      <a id="recipient-save" class="button" hidden>Save contact</a>
+      <p id="recipient-hint" class="muted"></p>
+    </section>
+  </main>
+</body>
+</html>
