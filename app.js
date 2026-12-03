@@ -2,18 +2,21 @@
 
 const byId = (id) => document.getElementById(id);
 const limits = { first: 60, last: 60, title: 100, company: 120, phone: 35, email: 160,
-  website: 200, address: 240, services: 200 };
+  website: 200, address: 240, services: 200, description: 300 };
 const keys = Object.keys(limits);
 const storageKey = 'adyavcard.library.v1';
 const encoder = new TextEncoder();
 const fullName = (card) => [card.first, card.last].filter(Boolean).join(' ');
-const escapeValue = (value) => value.replace(/[\\;,]/g, '\\$&');
+const escapeValue = (value) => value.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
 
 function validateCard(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid card.');
   const card = Object.fromEntries(keys.map((key) => {
-    const value = Object.hasOwn(input, key) ? input[key] : '';
-    if (typeof value !== 'string' || value.length > limits[key] || /[\x00-\x1f\x7f]/.test(value)) {
+    const raw = Object.hasOwn(input, key) ? input[key] : '';
+    if (typeof raw !== 'string') throw new Error('Check the ' + key + ' field.');
+    const value = key === 'description' ? raw.replace(/\r\n?/g, '\n') : raw;
+    const controlCheck = key === 'description' ? value.replaceAll('\n', '') : value;
+    if (value.length > limits[key] || /[\x00-\x1f\x7f]/.test(controlCheck)) {
       throw new Error('Check the ' + key + ' field.');
     }
     return [key, value.trim()];
@@ -48,11 +51,13 @@ function vCard(card, fold = true) {
     'FN:' + escapeValue(fullName(card)),
   ];
   const fields = { title: 'TITLE', company: 'ORG', phone: 'TEL;TYPE=WORK,VOICE',
-    email: 'EMAIL;TYPE=WORK,INTERNET', website: 'URL', services: 'NOTE' };
+    email: 'EMAIL;TYPE=WORK,INTERNET', website: 'URL' };
   for (const [field, property] of Object.entries(fields)) {
     if (card[field]) lines.push(property + ':' + escapeValue(card[field]));
   }
   if (card.address) lines.push('ADR;TYPE=WORK:;;' + escapeValue(card.address) + ';;;;');
+  const note = [card.services, card.description].filter(Boolean).join('\n\n');
+  if (note) lines.push('NOTE:' + escapeValue(note));
   lines.push('END:VCARD');
   return (fold ? lines.map(foldLine) : lines).join('\r\n') + '\r\n';
 }
@@ -91,6 +96,7 @@ function showRecipient() {
   byId('recipient-name').textContent = 'Contact card';
   byId('recipient-role').textContent = '';
   byId('recipient-services').textContent = '';
+  byId('recipient-description').textContent = '';
   const link = byId('recipient-save');
   link.hidden = true;
   link.onclick = null;
@@ -103,6 +109,7 @@ function showRecipient() {
     byId('recipient-name').textContent = fullName(card);
     byId('recipient-role').textContent = [card.title, card.company].filter(Boolean).join(' · ');
     byId('recipient-services').textContent = card.services;
+    byId('recipient-description').textContent = card.description;
     byId('recipient-hint').textContent = 'If your phone downloads a file, open the .vcf file to import the contact.';
     link.href = '#';
     link.onclick = (event) => {
@@ -165,7 +172,7 @@ function startEditor() {
       ? 'Publish over HTTPS to generate hosted contact links. Direct QRs work from this local copy.'
       : mode.value === 'direct'
         ? 'Compatible scanners offer to add the contact directly.'
-        : 'The page shows the services line and a Save contact button. Anyone with this QR can read its details.';
+        : 'The page shows the services, description, and a Save contact button. Anyone with this QR can read its details.';
   }
 
   function resetOutput() {

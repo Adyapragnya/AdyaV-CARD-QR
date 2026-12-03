@@ -27,7 +27,8 @@ p { margin: .6rem 0; overflow-wrap: anywhere; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
 .wide { grid-column: 1 / -1; }
 label { display: grid; gap: .3rem; color: var(--muted); font-size: .9rem; font-weight: 650; min-width: 0; }
-input, select { width: 100%; border: 1px solid #bcb3cc; border-radius: .55rem; padding: .6rem .72rem; background: white; color: #201939; font: inherit; font-size: 1rem; font-weight: 400; }
+input, select, textarea { width: 100%; border: 1px solid #bcb3cc; border-radius: .55rem; padding: .6rem .72rem; background: white; color: #201939; font: inherit; font-size: 1rem; font-weight: 400; }
+textarea { resize: vertical; }
 button, .button { min-height: 2.65rem; padding: .6rem .92rem; border: 1px solid var(--primary); border-radius: .55rem; background: var(--primary); color: white; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
 .button { display: inline-block; }
 .secondary { background: #fff; color: var(--primary); }
@@ -40,5 +41,7 @@ canvas { display: block; width: min(100%, 18rem); height: auto; image-rendering:
 [role="status"]:empty { display: none; }
 .recipient { max-width: 34rem; margin: 0 auto; }
 .recipient .button { margin-top: 1rem; }
+#recipient-description { white-space: pre-line; }
+#recipient-description:empty, #recipient-services:empty { display: none; }
 @media (max-width: 760px) { .workspace { grid-template-columns: 1fr; } }
 @media (max-width: 390px) { .grid { grid-template-columns: 1fr; } }
